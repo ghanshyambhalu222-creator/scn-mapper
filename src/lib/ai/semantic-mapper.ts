@@ -91,6 +91,12 @@ RESPOND ONLY WITH VALID JSON matching this exact structure:
     const responseText = response.response.text();
     const result = JSON.parse(responseText);
 
+    // Clean old records for this project if re-running
+    await supabaseAdmin.from('topic_clusters').delete().eq('project_id', projectId);
+    await supabaseAdmin.from('content_gaps').delete().eq('project_id', projectId);
+    await supabaseAdmin.from('link_recommendations').delete().eq('project_id', projectId);
+    await supabaseAdmin.from('publishing_roadmap').delete().eq('project_id', projectId);
+
     // Save Topic Clusters
     const clusterMap = new Map<string, string>();
 
