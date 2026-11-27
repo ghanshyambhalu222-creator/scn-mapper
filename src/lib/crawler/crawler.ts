@@ -1,14 +1,14 @@
-import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from '../supabase/admin';
 import { discoverUrlsFromSitemaps } from './sitemap';
 import { parseHtml, ParsedPageData } from './parser';
 import { runContentAudit } from '../audit/analyzer';
 import { generateSemanticClustersAndGaps } from '../ai/semantic-mapper';
 
-// Use Supabase Service Role for background worker so it bypasses RLS
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
 
 export async function runFullWebsiteAudit(projectId: string, domain: string) {
   try {
@@ -24,7 +24,7 @@ export async function runFullWebsiteAudit(projectId: string, domain: string) {
       .eq('id', projectId);
 
     // 2. Discover URLs from sitemaps
-    const urls = await discoverUrlsFromSitemaps(domain, 500);
+    const urls = await discoverUrlsFromSitemaps(domain, 300);
     console.log(`[Crawler] Discovered ${urls.length} URLs from sitemaps`);
 
     await supabaseAdmin
@@ -34,8 +34,8 @@ export async function runFullWebsiteAudit(projectId: string, domain: string) {
       })
       .eq('id', projectId);
 
-    // 3. Crawl pages with concurrency
-    const concurrency = 4;
+    // 3. Crawl pages with concurrency = 8
+    const concurrency = 8;
     const crawledPages: ParsedPageData[] = [];
     let completedCount = 0;
 
@@ -45,14 +45,11 @@ export async function runFullWebsiteAudit(projectId: string, domain: string) {
         chunk.map(async (url) => {
           try {
             const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 10000);
+            const timeout = setTimeout(() => controller.abort(), 8000);
 
             const res = await fetch(url, {
               signal: controller.signal,
-              headers: {
-                'User-Agent': 'SCNMapperBot/1.0 (+https://scn-mapper.vercel.app)',
-                Accept: 'text/html,application/xhtml+xml',
-              },
+              headers: BROWSER_HEADERS,
             });
 
             clearTimeout(timeout);
@@ -72,13 +69,11 @@ export async function runFullWebsiteAudit(projectId: string, domain: string) {
 
       completedCount += chunk.length;
 
-      // Update progress in database every 10 pages
-      if (completedCount % 10 === 0 || completedCount >= urls.length) {
-        await supabaseAdmin
-          .from('projects')
-          .update({ crawled_pages: crawledPages.length })
-          .eq('id', projectId);
-      }
+      // Update progress in database
+      await supabaseAdmin
+        .from('projects')
+        .update({ crawled_pages: crawledPages.length })
+        .eq('id', projectId);
     }
 
     console.log(`[Crawler] Successfully parsed ${crawledPages.length} pages`);

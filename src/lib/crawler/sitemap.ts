@@ -3,6 +3,12 @@ export interface DiscoveredUrl {
   lastmod?: string;
 }
 
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
+
 /**
  * Discovers URLs from a domain by checking standard XML sitemaps:
  * - /sitemap.xml
@@ -18,8 +24,10 @@ export async function discoverUrlsFromSitemaps(domain: string, maxUrls: number =
   const candidates = [
     `${baseUrl}/sitemap.xml`,
     `${baseUrl}/sitemap_index.xml`,
-    `${baseUrl}/wp-sitemap.xml`,
     `${baseUrl}/post-sitemap.xml`,
+    `${baseUrl}/page-sitemap.xml`,
+    `${baseUrl}/category-sitemap.xml`,
+    `${baseUrl}/wp-sitemap.xml`,
   ];
 
   const foundUrls = new Set<string>();
@@ -49,14 +57,11 @@ async function crawlSitemap(
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    const timeout = setTimeout(() => controller.abort(), 10000);
 
     const res = await fetch(sitemapUrl, {
       signal: controller.signal,
-      headers: {
-        'User-Agent': 'SCNMapperBot/1.0 (+https://scn-mapper.vercel.app)',
-        Accept: 'application/xml, text/xml, */*',
-      },
+      headers: BROWSER_HEADERS,
     });
 
     clearTimeout(timeout);

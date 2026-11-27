@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { runFullWebsiteAudit } from '@/lib/crawler/crawler';
 
+export const maxDuration = 60; // Max execution time on Vercel
+
 export async function POST(request: Request) {
   const supabase = await createClient();
 
@@ -33,14 +35,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
-    // Run audit in background (non-blocking)
-    runFullWebsiteAudit(project.id, project.domain).catch((err) => {
-      console.error('Background crawl error:', err);
-    });
+    // Await crawl so Vercel keeps serverless function active until done
+    await runFullWebsiteAudit(project.id, project.domain);
 
     return NextResponse.json({
       success: true,
-      message: `Audit started for ${project.domain}`,
+      message: `Audit completed successfully for ${project.domain}`,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Invalid request';
