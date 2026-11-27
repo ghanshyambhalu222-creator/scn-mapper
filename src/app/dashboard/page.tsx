@@ -90,6 +90,13 @@ export default function DashboardPage() {
         throw new Error(data.error || 'Failed to create project');
       }
 
+      // Automatically kick off crawl immediately in background (Option 1)
+      fetch('/api/crawl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: data.project.id }),
+      }).catch((err) => console.error('Auto crawl trigger error:', err));
+
       setShowModal(false);
       setNewDomain('');
       fetchProjects();

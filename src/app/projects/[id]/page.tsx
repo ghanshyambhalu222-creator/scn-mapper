@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import ProjectNav from '@/components/ProjectNav';
 import Link from 'next/link';
 import PagesInventoryTable from '@/components/PagesInventoryTable';
+import CrawlProgressTracker from '@/components/CrawlProgressTracker';
 import {
   FileText,
   AlertTriangle,
@@ -65,26 +66,8 @@ export default async function ProjectOverviewPage({ params }: ProjectPageProps) 
       <ProjectNav project={project} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Status Callout if still queued */}
-        {project.status === 'queued' && (
-          <div className="p-6 rounded-2xl bg-indigo-950/40 border border-indigo-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-bold text-white mb-1">Crawl Audit Queued for {project.domain}</h2>
-              <p className="text-sm text-slate-300">
-                Click &quot;Start SCN Audit&quot; at the top right to discover all sitemap URLs and map your topical clusters.
-              </p>
-            </div>
-            <form action="/api/crawl" method="POST">
-              <input type="hidden" name="projectId" value={project.id} />
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-xs shadow-md"
-              >
-                Start Cloud Audit
-              </button>
-            </form>
-          </div>
-        )}
+        {/* Live Crawl & Audit Progress Tracker */}
+        <CrawlProgressTracker project={project} />
 
         {/* 4 Core Stat Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

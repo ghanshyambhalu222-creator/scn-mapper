@@ -81,15 +81,21 @@ export default function ProjectNav({ project }: ProjectNavProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={triggerAudit}
-            disabled={crawling || project.status === 'crawling'}
+            disabled={crawling || ['crawling', 'auditing', 'mapping'].includes(project.status)}
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition-all disabled:opacity-50"
           >
-            {crawling || project.status === 'crawling' ? (
+            {crawling || ['crawling', 'auditing', 'mapping'].includes(project.status) ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />
             ) : (
               <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
             )}
-            <span>{project.status === 'queued' ? 'Start SCN Audit' : 'Re-crawl Site'}</span>
+            <span>
+              {['crawling', 'auditing', 'mapping'].includes(project.status)
+                ? 'Auditing...'
+                : project.status === 'queued'
+                ? 'Start SCN Audit'
+                : 'Re-crawl Site'}
+            </span>
           </button>
         </div>
       </div>
