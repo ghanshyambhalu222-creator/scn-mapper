@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import ProjectNav from '@/components/ProjectNav';
 import Link from 'next/link';
+import PagesInventoryTable from '@/components/PagesInventoryTable';
 import {
   FileText,
   AlertTriangle,
@@ -52,13 +53,12 @@ export default async function ProjectOverviewPage({ params }: ProjectPageProps) 
     .select('*', { count: 'exact', head: true })
     .eq('project_id', id);
 
-  // Fetch recent discovered pages
-  const { data: recentPages } = await supabase
+  // Fetch ALL discovered pages for complete inventory table
+  const { data: allPages } = await supabase
     .from('pages')
-    .select('id, url, title, h1, word_count')
+    .select('id, url, title, h1, word_count, inbound_internal_links_count, outbound_internal_links_count, is_indexed')
     .eq('project_id', id)
-    .order('created_at', { ascending: false })
-    .limit(8);
+    .order('word_count', { ascending: false });
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -176,49 +176,19 @@ export default async function ProjectOverviewPage({ params }: ProjectPageProps) 
           </div>
         </div>
 
-        {/* Crawled Pages Inventory Preview */}
+        {/* Crawled Pages Inventory (Full Interactive Explorer) */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-white">Discovered Pages Inventory</h3>
-            <span className="text-xs text-slate-400">Sample of discovered URLs</span>
+            <div>
+              <h3 className="text-lg font-bold text-white">Discovered Pages Inventory</h3>
+              <p className="text-xs text-slate-400">All {allPages?.length || 0} pages discovered from XML sitemaps with word counts and link counts.</p>
+            </div>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
+              {allPages?.length || 0} Total Pages
+            </span>
           </div>
 
-          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">
-                <tr>
-                  <th className="py-3 px-4">URL</th>
-                  <th className="py-3 px-4">Page Title & H1</th>
-                  <th className="py-3 px-4 text-right">Words</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                {!recentPages || recentPages.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="py-8 text-center text-slate-500">
-                      No pages crawled yet. Run the audit to populate.
-                    </td>
-                  </tr>
-                ) : (
-                  recentPages.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-800/30 transition-colors">
-                      <td className="py-3 px-4 font-mono max-w-xs truncate text-cyan-400">
-                        <a href={p.url} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
-                          <span className="truncate">{p.url}</span>
-                          <ExternalLink className="w-3 h-3 flex-shrink-0 opacity-60" />
-                        </a>
-                      </td>
-                      <td className="py-3 px-4 max-w-md truncate">
-                        <div className="font-semibold text-white truncate">{p.title || 'No Title'}</div>
-                        <div className="text-slate-400 text-[11px] truncate">{p.h1 || 'No H1'}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono">{p.word_count}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <PagesInventoryTable pages={allPages || []} />
         </div>
       </main>
     </div>
