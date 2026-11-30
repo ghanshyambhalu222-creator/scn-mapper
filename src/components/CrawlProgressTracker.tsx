@@ -139,11 +139,30 @@ export default function CrawlProgressTracker({ project }: CrawlProgressTrackerPr
           </p>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={async () => {
+              try {
+                await fetch('/api/projects', {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ projectId: project.id, action: 'stop' }),
+                });
+                setCurrentStatus('failed');
+              } catch (e) {
+                console.error(e);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold border border-rose-500/40 transition-colors whitespace-nowrap"
+          >
+            <AlertCircle className="w-3.5 h-3.5" />
+            <span>Stop Audit</span>
+          </button>
+
           <button
             onClick={handleManualRetry}
             disabled={isRetrying}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
             <span>Force Re-start</span>

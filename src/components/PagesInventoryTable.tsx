@@ -64,14 +64,14 @@ export default function PagesInventoryTable({ pages }: PagesInventoryTableProps)
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
             <button
               onClick={() => {
                 setFilterType('all');
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 filterType === 'all' ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -82,7 +82,7 @@ export default function PagesInventoryTable({ pages }: PagesInventoryTableProps)
                 setFilterType('orphan');
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 filterType === 'orphan' ? 'bg-red-500/20 text-red-300' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -93,7 +93,7 @@ export default function PagesInventoryTable({ pages }: PagesInventoryTableProps)
                 setFilterType('thin');
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-1 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 filterType === 'thin' ? 'bg-amber-500/20 text-amber-300' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -107,7 +107,7 @@ export default function PagesInventoryTable({ pages }: PagesInventoryTableProps)
               setPageSize(Number(e.target.value));
               setCurrentPage(1);
             }}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-cyan-500"
+            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-cyan-500 whitespace-nowrap"
           >
             <option value={10}>10 / page</option>
             <option value={20}>20 / page</option>
