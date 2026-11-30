@@ -59,7 +59,16 @@ export function parseHtml(html: string, pageUrl: string, baseDomain: string): Pa
     const rawHref = match[1].trim();
     const rawAnchor = cleanText(match[2]);
 
-    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+    if (
+      !rawHref ||
+      rawHref.startsWith('#') ||
+      rawHref.startsWith('javascript:') ||
+      rawHref.startsWith('mailto:') ||
+      rawHref.startsWith('tel:') ||
+      rawHref.includes('${') ||
+      rawHref.includes('%24%7B') ||
+      rawHref.includes('%24%7b')
+    ) {
       continue;
     }
 
@@ -68,10 +77,29 @@ export function parseHtml(html: string, pageUrl: string, baseDomain: string): Pa
       const linkHost = resolvedUrl.hostname.replace(/^www\./i, '').toLowerCase();
 
       // Check if internal link
-      if (linkHost === rootHost) {
-        // Strip hash, query params if tracking, and trailing slashes for standard URL form
+      if (linkHost === rootHost || linkHost.endsWith(`.${rootHost}`)) {
+        // Strip hash and tracking params
         resolvedUrl.hash = '';
-        const cleanTarget = resolvedUrl.toString().replace(/\/$/, '');
+        const searchParams = new URLSearchParams(resolvedUrl.search);
+        for (const key of Array.from(searchParams.keys())) {
+          if (
+            key.startsWith('utm_') ||
+            ['fbclid', 'gclid', 'ref', 'source'].includes(key.toLowerCase())
+          ) {
+            searchParams.delete(key);
+          }
+        }
+        resolvedUrl.search = searchParams.toString();
+
+        const path = resolvedUrl.pathname.toLowerCase();
+        if (/\.(jpg|jpeg|png|gif|webp|svg|pdf|zip|mp4|css|js|xml|json|ico)$/i.test(path)) {
+          continue;
+        }
+
+        const cleanTarget =
+          resolvedUrl.origin +
+          (resolvedUrl.pathname === '/' ? '' : resolvedUrl.pathname.replace(/\/$/, '')) +
+          (resolvedUrl.search ? '?' + resolvedUrl.search : '');
 
         internal_links.push({
           target_url: cleanTarget,
